@@ -558,12 +558,10 @@
     @apply outline-none ring-2 ring-accent-400 ring-offset-2 ring-offset-bg;
   }
 
-  /* League-switcher pills, right-aligned in the banner. Fixed 3-item set,
-     not a dropdown - the league you're currently on becomes a glowing solid
-     pill rather than linking to itself, so it reads as "you are here"
-     instead of just a dimmed no-op. */
+  /* The active league uses a solid pill. Allow the links to wrap beside
+     the Live Poll control on small screens. */
   .league-nav {
-    @apply flex items-center gap-1.5 sm:gap-2 shrink-0;
+    @apply flex flex-wrap justify-end items-center gap-1.5 sm:gap-2;
   }
   .league-nav-link {
     @apply px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-transparent
@@ -576,6 +574,217 @@
     box-shadow:
       0 0 10px 1px rgb(var(--color-accent-500) / 0.7),
       0 0 24px 6px rgb(var(--color-accent-500) / 0.4);
+  }
+
+  .chopped-select {
+    @apply rounded-md border border-border bg-bg px-2 py-1.5 text-text-primary;
+  }
+
+  .chop-graveyard,
+  .chop-faab {
+    @apply mx-auto mt-6 max-w-6xl space-y-5;
+    font-variant-numeric: tabular-nums;
+  }
+  .chop-graveyard {
+    --chop-accent: #f9b18a;
+    --chop-wash: #352120;
+  }
+  .chop-faab {
+    --chop-accent: #89e2b6;
+    --chop-wash: #1b352a;
+  }
+  .chop-page-title {
+    @apply font-sport text-4xl uppercase sm:text-5xl;
+  }
+  .chop-feature {
+    @apply grid items-center gap-4 sm:grid-cols-2;
+    background-image: linear-gradient(110deg, var(--chop-wash), transparent 75%);
+  }
+  .chop-final {
+    @apply sm:grid-cols-[1fr_auto];
+  }
+  .chop-feature-title {
+    @apply text-xl font-bold sm:text-2xl;
+  }
+  .chop-feature-number {
+    @apply font-sport text-3xl leading-tight sm:text-4xl;
+    color: var(--chop-accent);
+  }
+  .chop-feature-number small {
+    @apply font-sans text-sm font-semibold text-text-secondary;
+  }
+  .chop-section-heading {
+    @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2;
+  }
+  .chop-section-heading h2 {
+    @apply text-xl font-bold;
+  }
+  .chop-section-heading p,
+  .chop-stat-label {
+    @apply block text-xs font-semibold text-text-secondary;
+  }
+  .chop-identity {
+    @apply flex min-w-0 items-center gap-3;
+  }
+  .chop-avatar {
+    @apply h-10 w-10 shrink-0 rounded-full object-cover;
+  }
+  .chop-final .chop-avatar {
+    @apply h-12 w-12 border-2 border-border-hover sm:h-14 sm:w-14;
+  }
+  .chop-event > summary .chop-avatar,
+  .chop-avatar-muted {
+    filter: grayscale(100%);
+  }
+  .chop-timeline {
+    @apply space-y-2;
+  }
+  .chop-moment {
+    @apply relative grid grid-cols-[3.25rem_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-3;
+  }
+  .chop-moment:not(:last-child)::before {
+    content: "";
+    @apply absolute bottom-[-1.25rem] left-[1.625rem] top-6 w-px bg-border-hover sm:left-8;
+  }
+  .chop-week {
+    @apply relative z-10 mt-3 rounded-md border border-border-hover px-1 py-1.5 text-center font-sport text-sm uppercase;
+    background: var(--chop-wash);
+    color: var(--chop-accent);
+  }
+  .chop-event,
+  .chop-claim {
+    @apply min-w-0 rounded-xl border border-border bg-surface;
+  }
+  .chop-event > summary,
+  .chop-claim > summary {
+    @apply grid cursor-pointer items-center gap-3 rounded-xl px-3 py-3 hover:bg-surface-hover sm:px-4;
+    list-style: none;
+  }
+  .chop-event > summary {
+    @apply grid-cols-[minmax(0,1.55fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto];
+  }
+  .chop-event > summary::-webkit-details-marker,
+  .chop-claim > summary::-webkit-details-marker,
+  summary.chop-disclosure::-webkit-details-marker {
+    display: none;
+  }
+  .chop-disclosure {
+    @apply inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-border-hover bg-bg/50 px-2.5 py-1.5 text-xs font-bold;
+    color: var(--chop-accent);
+  }
+  .chop-disclosure .icon {
+    @apply h-4 w-4 shrink-0 transition-transform;
+  }
+  details[open] > summary .chop-disclosure .icon,
+  details[open] > summary.chop-disclosure .icon {
+    @apply rotate-180;
+  }
+  .chop-close-label,
+  .chop-event[open] .chop-open-label {
+    display: none;
+  }
+  .chop-event[open] .chop-close-label {
+    display: inline;
+  }
+  .chop-event-body {
+    @apply border-t border-border p-3 sm:p-4;
+  }
+  .chop-spotlights {
+    @apply grid gap-3 sm:grid-cols-3;
+  }
+  .chop-spotlight {
+    background-image: linear-gradient(145deg, var(--chop-wash), transparent 80%);
+  }
+  .chop-faab-kicker {
+    @apply text-xs font-bold uppercase tracking-widest;
+    color: var(--chop-accent);
+  }
+  .chop-view-switch {
+    @apply inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border bg-surface p-1;
+  }
+  .chop-view-switch button {
+    @apply rounded-md border border-transparent px-3 py-1.5 text-sm font-bold text-text-secondary hover:bg-surface-hover;
+  }
+  .chop-view-switch button[aria-pressed="true"] {
+    @apply border-border-hover;
+    background: var(--chop-wash);
+    color: var(--chop-accent);
+  }
+  .chop-ledger {
+    @apply grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)];
+  }
+  .chop-spending-list {
+    @apply mt-2 grid gap-1;
+  }
+  .chop-spending-row {
+    @apply grid w-full grid-cols-[minmax(0,1fr)_3.75rem] items-center gap-x-3 gap-y-1 rounded-lg border border-transparent px-2 py-1.5 text-left text-sm hover:bg-surface-hover;
+  }
+  .chop-spending-row[aria-pressed="true"] {
+    @apply border-border-hover;
+    background: var(--chop-wash);
+  }
+  .chop-spending-row .chop-avatar {
+    @apply h-7 w-7;
+  }
+  .chop-spending-amount {
+    @apply text-right;
+  }
+  .chop-bar {
+    @apply block h-1 rounded-full bg-bg/80;
+  }
+  .chop-bar > span {
+    @apply block h-full rounded-full;
+    background: var(--chop-accent);
+  }
+  .chop-bar.is-unsuccessful > span {
+    opacity: 0.55;
+  }
+  .chop-spending-row .chop-bar {
+    @apply col-start-1 ml-10;
+  }
+  .chop-ledger-entry {
+    @apply grid grid-cols-[3rem_minmax(0,1fr)_auto] gap-2 border-t border-border py-2 text-sm;
+  }
+  .chop-ledger-entry > :first-child {
+    @apply whitespace-nowrap;
+  }
+  .chop-auction-feature {
+    @apply mb-3;
+  }
+  [data-chop-auction] > .chop-section-heading {
+    @apply mb-4;
+  }
+  .chop-claim {
+    @apply mb-2;
+  }
+  .chop-claim > summary {
+    @apply grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto];
+  }
+  .chop-bid-bars {
+    @apply space-y-2;
+  }
+  .chop-bid-bars li {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1 text-sm;
+  }
+  .chop-bid-bars .chop-bar {
+    @apply col-span-2;
+  }
+  @media (max-width: 639px) {
+    .chop-event > summary {
+      @apply grid-cols-2 gap-x-2 gap-y-2;
+    }
+    .chop-event > summary .chop-identity {
+      @apply col-span-2;
+    }
+    .chop-event > summary .chop-disclosure {
+      @apply col-span-2;
+    }
+    .chop-claim > summary {
+      @apply grid-cols-[minmax(0,1fr)_auto] gap-y-1;
+    }
+    .chop-claim > summary .chop-disclosure {
+      @apply col-start-2 row-span-2 row-start-1;
+    }
   }
 
   /* A single public, aggregate-only poll prompt sits above every page while

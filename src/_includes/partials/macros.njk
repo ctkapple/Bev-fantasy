@@ -20,7 +20,7 @@
 <div class="bg-bg/50 p-4 rounded-lg border {{ opts.borderClass }}">
   <div class="flex items-center gap-4 mb-3">
     <img src="{{ manager.avatar }}" alt="{{ manager.displayName }}"
-      class="w-12 h-12 rounded-full object-cover border-4 {{ opts.ringClass }} cursor-pointer hover:scale-110 transition-transform"
+      class="w-12 h-12 rounded-full object-cover border-4 {{ opts.ringClass }} cursor-pointer hover:scale-110 transition-transform{% if opts.avatarClass %} {{ opts.avatarClass }}{% endif %}"
       onclick="window.expandAvatar && window.expandAvatar(this.src)">
     <div>
       <h3 class="text-lg font-bold {{ opts.nameClass }}">{% icon opts.icon, "icon mr-1" %}{{ manager.displayName }}</h3>

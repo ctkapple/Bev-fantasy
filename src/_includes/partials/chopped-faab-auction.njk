@@ -1,0 +1,64 @@
+{% macro bidBars(bids) %}
+<ul class="chop-bid-bars">
+  {% for bid in bids %}
+  <li>
+    <span>{{ bid.manager.displayName }} <small class="text-text-secondary">{{ "Free agent" if not bid.isWaiver else ("Won" if bid.won else "Unsuccessful") }}</small></span>
+    <strong>{% if bid.amount is number %}${{ bid.amount | commas }}{% else %}—{% endif %}</strong>
+    {% if bid.amount is number %}<span class="chop-bar{{ ' is-unsuccessful' if not bid.won }}" aria-hidden="true"><span style="width:{{ bid.bar }}%"></span></span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+<div data-chopped-picker data-chop-auction>
+  <div class="chop-section-heading">
+    <h2>Auction Results</h2>
+    <div class="flex items-center gap-x-4 gap-y-2 flex-wrap text-sm">
+      <label class="flex gap-2 items-center">Week
+        <select class="chopped-select">
+          {% for week in faab.weeks %}
+          <option value="{{ week.week }}"{% if week.week == faab.defaultWeek %} selected{% endif %}>Week {{ week.week }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="flex gap-2 items-center"><input type="checkbox" data-contested-only> Multiple bids only</label>
+    </div>
+  </div>
+  {% for week in faab.weeks %}
+  <section data-chopped-panel="{{ week.week }}"{% if week.week != faab.defaultWeek %} hidden{% endif %}>
+    {% set feature = week.featured %}
+    {% if feature %}
+    <div class="card chop-feature chop-auction-feature" data-auction-claim data-bid-count="{{ feature.bids.length }}">
+      <div>
+        <p class="chop-faab-kicker">Week {{ week.week }} · Highest Winning Bid</p>
+        <h3 class="chop-feature-title">{{ feature.player.name }}</h3>
+        <p class="text-sm text-text-secondary">{{ feature.winner.manager.displayName }} won for ${{ feature.winner.amount | commas }} FAAB</p>
+        {% if feature.unsuccessful.length %}
+        <details class="mt-2">
+          <summary class="chop-disclosure">{{ feature.unsuccessful.length }} unsuccessful bid{{ "" if feature.unsuccessful.length == 1 else "s" }} {% icon "chevron-down", "icon" %}</summary>
+          <div class="mt-3">{{ bidBars(feature.unsuccessful) }}</div>
+        </details>
+        {% endif %}
+      </div>
+      {{ bidBars(feature.bids | limit(2)) }}
+    </div>
+    {% endif %}
+    {% for claim in week.claims %}
+    <details class="chop-claim"
+      data-auction-claim data-bid-count="{{ claim.bids.length }}">
+      <summary>
+        <strong class="pos-{{ claim.player.position }}">{{ claim.player.name }}</strong>
+        <span class="text-sm text-text-secondary">
+          {% if claim.winner %}
+          {{ claim.winner.manager.displayName }} · {% if not claim.winner.isWaiver %}Free agent{% elif claim.winner.amount is number %}${{ claim.winner.amount | commas }}{% else %}Bid unavailable{% endif %}
+          {% else %}No winning claim{% endif %}
+        </span>
+        <span class="chop-disclosure">{% if claim.unsuccessful.length %}{{ claim.unsuccessful.length }} unsuccessful bid{{ "" if claim.unsuccessful.length == 1 else "s" }}{% else %}Details{% endif %} {% icon "chevron-down", "icon" %}</span>
+      </summary>
+      <div class="chop-event-body">{{ bidBars(claim.bids) }}</div>
+    </details>
+    {% endfor %}
+    <p data-auction-empty class="text-sm text-text-secondary mt-3"{% if feature or week.claims.length %} hidden{% endif %}>No matching claims this week.</p>
+  </section>
+  {% endfor %}
+</div>

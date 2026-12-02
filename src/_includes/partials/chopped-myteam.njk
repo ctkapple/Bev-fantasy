@@ -1,0 +1,84 @@
+{% from "partials/macros.njk" import rosterList %}
+{% set season = leagueStats[league.slug].historical | last %}
+{% if not season %}
+<p class="text-text-secondary text-sm">No completed Chopped season yet.</p>
+{% else %}
+<div data-chopped-teams>
+  <div class="card mb-6">
+    <div class="poll-voter-heading">
+      <h1 id="chopped-team-heading" class="text-xl font-bold">Which team are you?</h1>
+    </div>
+    <p class="poll-voter-instructions text-sm text-text-secondary">Choose your team to view its {{ season.season }} season.</p>
+    <div class="poll-voter-grid" role="group" aria-labelledby="chopped-team-heading">
+      {% for finish in season.standings | sort(false, false, "manager.displayName") %}
+      {% set m = finish.manager %}
+      <button type="button" class="poll-voter-button" data-chopped-manager="{{ m.rosterId }}" aria-pressed="false" aria-controls="chopped-team-{{ m.rosterId }}">
+        <span class="poll-voter-identity">
+          <img src="{{ m.avatar }}" alt="" class="poll-voter-avatar">
+          <span class="poll-pick-copy"><strong>{{ m.displayName }}</strong></span>
+        </span>
+        <span class="poll-voter-state" aria-hidden="true">Selected</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% for finish in season.standings %}
+  {% set m = finish.manager %}
+  <section class="space-y-6" id="chopped-team-{{ m.rosterId }}" data-chopped-team-panel="{{ m.rosterId }}" hidden>
+    <header class="card text-center">
+      <img src="{{ m.avatar }}" alt="" class="w-20 h-20 rounded-full mx-auto mb-3 border-4 border-accent-500 object-cover">
+      <h2 class="text-2xl font-bold">{{ m.displayName }}</h2>
+      <p class="text-sm text-text-secondary mt-1">
+        {% if m.userId == season.championship.winnerId %}{{ season.season }} Champion
+        {% else %}Finished #{{ loop.index }} · Chopped Week {{ m.eliminated }}{% endif %}
+      </p>
+    </header>
+    <section class="card">
+      <h3 class="text-xl font-bold mb-4 text-accent-500">Season Stats</h3>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center tabular-nums">
+        <div><dt class="text-sm text-text-secondary">Weeks Played</dt><dd class="text-xl font-semibold">{{ finish.results.length }}</dd></div>
+        <div><dt class="text-sm text-text-secondary">Points For</dt><dd class="text-xl font-semibold">{{ finish.pointsFor | decimal2 }}</dd></div>
+        <div><dt class="text-sm text-text-secondary">Points per Game</dt><dd class="text-xl font-semibold">{{ finish.pointsPerGame | decimal2 }}</dd></div>
+        <div><dt class="text-sm text-text-secondary">Best Week</dt><dd class="text-xl font-semibold">{{ finish.bestScore | decimal2 }}</dd></div>
+      </dl>
+    </section>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <section class="card">
+        <h3 class="text-xl font-bold mb-3 text-accent-500">Week by Week</h3>
+        <div class="overflow-x-auto">
+          <table class="stat-table tabular-nums">
+            <thead><tr><th class="px-3 py-2">Week</th><th class="px-3 py-2 text-right">Points</th><th class="px-3 py-2 text-right">Rank / Field</th><th class="px-3 py-2 text-right">Above Cut</th></tr></thead>
+            <tbody>
+            {% for result in finish.results %}
+            <tr>
+              <td class="px-3 py-2 whitespace-nowrap">{{ result.week }}{% if result.week == m.eliminated %} <span class="text-xs text-loss">Chopped</span>{% endif %}</td>
+              <td class="px-3 py-2 text-right">{{ result.score | decimal2 }}</td>
+              <td class="px-3 py-2 text-right">{{ result.rank }} / {{ result.fieldSize }}</td>
+              <td class="px-3 py-2 text-right">{% if result.week == m.eliminated or result.margin is not number %}—{% else %}+{{ result.margin | decimal2 }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <h3 class="text-xl font-bold mb-3 text-accent-500">Last Starting Lineup <span class="text-sm font-normal text-text-secondary">Week {{ m.eliminated or season.lastWeek }}</span></h3>
+        {{ rosterList(finish.last.lineup) }}
+        <details class="mt-4 border-t border-border pt-3">
+          <summary class="cursor-pointer text-sm font-semibold">Drafted Players</summary>
+          <ol class="grid gap-x-4 gap-y-1 sm:grid-cols-2 text-sm mt-3">
+            {% for pick in season.draft %}
+              {% if pick.manager.rosterId == m.rosterId %}
+              <li><span class="text-text-muted">#{{ pick.pick }}</span> <span class="pos-{{ pick.player.position }}">{{ pick.player.name }}</span></li>
+              {% endif %}
+            {% endfor %}
+          </ol>
+        </details>
+      </section>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+<script type="module" src="/assets/js/chopped-picker.js"></script>
+{% endif %}

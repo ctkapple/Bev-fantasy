@@ -1,0 +1,57 @@
+---
+pagination:
+  data: leaguesByTab["chopped-faab"]
+  size: 1
+  alias: league
+permalink: "/{{ league.slug }}/faab/"
+layout: layouts/league-shell.njk
+currentTab: faab
+eleventyComputed:
+  title: "{{ league.name }} — FAAB"
+---
+{% set season = leagueStats[league.slug].historical | last %}
+{% set faab = season | choppedFaab %}
+<div class="chop-faab" data-chop-faab>
+  <h1 class="chop-page-title">FAAB</h1>
+  {% if faab %}
+  <section aria-label="{{ season.season }} FAAB highlights" class="chop-spotlights">
+    {% if faab.highestBid %}
+    <article class="card chop-spotlight">
+      <h2 class="chop-faab-kicker">Highest Single Bid</h2>
+      <p class="chop-feature-number">${{ faab.highestBid.amount | commas }}</p>
+      <p class="font-bold">{{ faab.highestBid.player.name }}</p>
+      <p class="text-sm text-text-secondary">{{ faab.highestBid.manager.displayName }} · Week {{ faab.highestBid.week }} · {{ "Won" if faab.highestBid.won else "Unsuccessful" }}</p>
+    </article>
+    {% endif %}
+    {% if faab.pickupLeaders.length %}
+    <article class="card chop-spotlight">
+      <h2 class="chop-faab-kicker">Most Picked-Up Player{{ "s" if faab.pickupLeaders.length > 1 else "" }}</h2>
+      <p class="chop-feature-number">{{ faab.mostPickedUp }} <small>pickups{{ " each" if faab.pickupLeaders.length > 1 else "" }}</small></p>
+      <p class="text-sm">{% for row in faab.pickupLeaders %}{{ row.player.name }}{{ " · " if not loop.last }}{% endfor %}</p>
+    </article>
+    {% endif %}
+    {% if faab.mostContested %}
+    <article class="card chop-spotlight">
+      <h2 class="chop-faab-kicker">Most Bids in One Run</h2>
+      <p class="chop-feature-number">{{ faab.mostContested.count }} <small>bids</small></p>
+      <p class="font-bold">{{ faab.mostContested.player.name }}</p>
+      <p class="text-sm text-text-secondary">Week {{ faab.mostContested.week }}</p>
+    </article>
+    {% endif %}
+  </section>
+
+  <div class="chop-view-switch" role="group" aria-label="FAAB view">
+    <button type="button" data-chop-view="ledger" aria-pressed="true" aria-controls="chop-faab-ledger">Budget Ledger</button>
+    <button type="button" data-chop-view="auction" aria-pressed="false" aria-controls="chop-faab-auction">Auction Board</button>
+  </div>
+  <section id="chop-faab-ledger" data-chop-view-panel="ledger">
+    {% include "partials/chopped-faab-ledger.njk" %}
+  </section>
+  <section id="chop-faab-auction" data-chop-view-panel="auction" hidden>
+    {% include "partials/chopped-faab-auction.njk" %}
+  </section>
+  <script type="module" src="/assets/js/chopped-picker.js"></script>
+  {% else %}
+  <p class="text-text-secondary">No completed Chopped season yet.</p>
+  {% endif %}
+</div>

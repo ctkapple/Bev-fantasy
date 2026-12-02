@@ -1,0 +1,95 @@
+---
+pagination:
+  data: leaguesByTab.graveyard
+  size: 1
+  alias: league
+permalink: "/{{ league.slug }}/graveyard/"
+layout: layouts/league-shell.njk
+currentTab: graveyard
+eleventyComputed:
+  title: "{{ league.name }} — Graveyard"
+---
+{% from "partials/macros.njk" import gameSide %}
+{% set season = leagueStats[league.slug].historical | last %}
+<div class="chop-graveyard">
+  <h1 class="chop-page-title">Graveyard</h1>
+  {% if season %}
+  {% set final = season.championship %}
+  {% set champ = season.managers[final.winnerId] %}
+  {% set second = season.managers[final.loserId] %}
+  <section class="card chop-feature chop-final">
+    <div class="chop-identity">
+      <img class="chop-avatar" src="{{ champ.avatar }}" alt="">
+      <div>
+        <p class="rank-eyebrow">{{ season.season }} Champion</p>
+        <h2 class="chop-feature-title">{{ champ.displayName }}</h2>
+        <a class="text-sm text-text-secondary underline" href="/{{ league.slug }}/rosters/">Week {{ season.lastWeek }} Final Chop vs. {{ second.displayName }}</a>
+      </div>
+    </div>
+    <div>
+      <p class="chop-stat-label">Final Score</p>
+      <p class="chop-feature-number">{{ final.winnerScore | decimal2 }} – {{ final.loserScore | decimal2 }}</p>
+    </div>
+  </section>
+
+  <div class="chop-section-heading">
+    <h2>Eliminations</h2>
+    <p>{{ season.standings.length - 1 }} teams chopped · latest first</p>
+  </div>
+  <ol class="chop-timeline">
+    {% for finish in season.standings %}
+    {% if finish.manager.eliminated %}
+    {% set m = finish.manager %}
+    {% set survivor = finish.survivedWith %}
+    <li class="chop-moment">
+      <span class="chop-week">Week {{ m.eliminated }}</span>
+      <details class="chop-event">
+        <summary>
+          <span class="chop-identity">
+            <img class="chop-avatar" src="{{ m.avatar }}" alt="" loading="lazy">
+            <span><strong>{{ m.displayName }}</strong><span class="chop-stat-label">#{{ loop.index }} overall</span></span>
+          </span>
+          <span class="chop-timeline-stat"><span class="chop-stat-label">Final Score</span><strong>{{ finish.last.score | decimal2 }}</strong></span>
+          <span class="chop-timeline-stat"><span class="chop-stat-label">Chopped Margin</span><strong>{% if survivor %}{{ (survivor.score - finish.last.score) | decimal2 }}{% else %}—{% endif %}</strong></span>
+          <span class="chop-disclosure">
+            <span class="chop-open-label">View Roster</span><span class="chop-close-label">Hide Roster</span>
+            {% icon "chevron-down", "icon" %}
+          </span>
+        </summary>
+        <div class="chop-event-body">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {{ gameSide(m, finish.last.score, finish.last.lineup, {
+              borderClass: "border-border", ringClass: "border-gray-400",
+              avatarClass: "chop-avatar-muted", nameClass: "text-text-primary", icon: "scissors", label: "Chopped" }) }}
+            {% if survivor %}
+            {{ gameSide(survivor.manager, survivor.score, survivor.lineup, {
+              borderClass: "border-accent-500/40", ringClass: "border-accent-500",
+              avatarClass: "chop-avatar-muted" if survivor.manager.userId != final.winnerId else "",
+              nameClass: "text-accent-400", icon: "shield", label: "Nearest Survivor" }) }}
+            {% endif %}
+          </div>
+          {% if finish.released.length %}
+          <section class="mt-4">
+            <h3 class="font-semibold mb-2">Released Players</h3>
+            <ul class="grid gap-2 grid-cols-1 sm:grid-cols-2">
+              {% for player in finish.released %}
+              <li class="pos-pill pos-pill-{{ player.position }} flex-wrap gap-x-2 gap-y-1 text-sm">
+                <span>{{ player.name }} <span class="text-xs text-text-secondary">{{ player.position }}</span></span>
+                {% if player.claimedBy %}
+                <span class="text-xs text-text-secondary">→ {{ player.claimedBy }}{% if player.amount is number %} · ${{ player.amount | commas }} FAAB{% endif %}</span>
+                {% endif %}
+              </li>
+              {% endfor %}
+            </ul>
+          </section>
+          {% endif %}
+        </div>
+      </details>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="text-text-secondary">No completed Chopped season yet.</p>
+  {% endif %}
+</div>

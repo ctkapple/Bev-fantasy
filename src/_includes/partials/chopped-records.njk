@@ -1,0 +1,35 @@
+{% from "partials/macros.njk" import recordRow %}
+{% set records = aggregate.choppedRecords %}
+{% set boards = [
+  { label: "Highest Scoring Weeks", iconName: "flame", rows: records.highest },
+  { label: "Lowest Scoring Weeks", iconName: "snowflake", rows: records.lowest },
+  { label: "Highest Scoring Players", iconName: "star", rows: records.starters },
+  { label: "Closest Escapes", iconName: "target", rows: records.closest },
+  { label: "Widest Chop Margins", iconName: "zap", rows: records.widest },
+  { label: "Most Weekly High Scores", iconName: "rocket", rows: records.leaders, whole: true },
+  { label: "Best Finishes", iconName: "trophy", rows: records.finishes, whole: true, prefix: "#" },
+  { label: "Biggest Winning FAAB Bids", iconName: "coins", rows: records.bids, whole: true, prefix: "$" }
+] %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  {% for board in boards %}
+  <div class="card">
+    <h3 class="text-lg font-semibold text-accent-500 mb-3">{% icon board.iconName, "icon mr-1" %}{{ board.label }}</h3>
+    {% for row in board.rows %}
+      {% if row.player %}
+      <div class="record-row">
+        <div class="min-w-0">
+          <p class="font-semibold pos-{{ row.player.position }}">{{ row.player.name }} <span class="text-sm font-normal text-text-secondary">({{ row.player.position }})</span></p>
+          <p class="text-xs text-text-secondary">for {{ row.manager.displayName }} in {{ row.context }}</p>
+        </div>
+        <span class="font-bold text-lg ml-2">{{ row.value | decimal2 }}</span>
+      </div>
+      {% else %}
+      {% set value = (row.value | commas) if board.whole else (row.value | decimal2) %}
+      {{ recordRow(row.manager, (board.prefix or "") + value, row.context, aggregate.reigningChampionId) }}
+      {% endif %}
+    {% else %}
+    <p class="text-sm text-text-muted text-center py-4">Not enough data yet.</p>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>

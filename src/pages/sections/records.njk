@@ -14,6 +14,8 @@ eleventyComputed:
 
 {% if not aggregate or aggregate.seasons.length == 0 %}
 <p class="text-text-secondary text-sm">No completed seasons yet — records will appear once the first season is frozen into history.</p>
+{% elif league.format == "chopped" %}
+{% include "partials/chopped-records.njk" %}
 {% else %}
 {% set mgrs = aggregate.managers %}
 {% set champ = aggregate.reigningChampionId %}

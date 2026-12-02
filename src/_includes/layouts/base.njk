@@ -23,11 +23,11 @@
         <a href="/sb3/poll/" class="live-poll-nav-link" data-live-poll-link hidden>Live Poll</a>
       </div>
       <nav class="league-nav" aria-label="Leagues">
-        {% for slug, abbr in { "sb3": "SB3L", "jrwll": "JRWLL", "bb": "BB" } %}
+        {% for slug, abbr in { "sb3": "SB3L", "jrwll": "JRWLL", "bb": "BB", "chopped": "CS" } %}
           {% if league and league.slug == slug %}
           <span class="league-nav-link is-active" aria-current="page">{{ abbr }}</span>
           {% else %}
-          <a href="/{{ slug }}/" class="league-nav-link">{{ abbr }}</a>
+          <a href="/{{ slug }}/" class="league-nav-link"{% if slug == "chopped" %} aria-label="Capitalism Simulator"{% endif %}>{{ abbr }}</a>
           {% endif %}
         {% endfor %}
       </nav>

@@ -20,6 +20,9 @@ eleventyComputed:
    than by loops here, because src/scripts/dashboard.js has to redraw them from
    the same functions once the live current season is merged in. This file owns
    the page: cards, section heads, table head, notes, empty states. #}
+{% if league.format == "chopped" %}
+{% include "partials/chopped-rankings.njk" %}
+{% else %}
 {% set view = league | rankingsView(leagueStats, people) %}
 
 {% if not view %}
@@ -103,4 +106,5 @@ eleventyComputed:
 
 <script id="dashboard-league-config" type="application/json">{{ league | dump | safe }}</script>
 <script type="module" src="/assets/js/dashboard.js"></script>
+{% endif %}
 {% endif %}

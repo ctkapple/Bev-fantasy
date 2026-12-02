@@ -28,7 +28,8 @@ eleventyComputed:
         {% set winnerScore = override.winnerScore if override else season.championship.winnerScore %}
         {% set loserScore = override.loserScore if override else season.championship.loserScore %}
       <div class="mb-10">
-        {{ gameHeader(season.season + " Championship Game", "championship-game-" + season.season, "text-yellow-400") }}
+        {% set finalTitle = " Final Chop" if league.format == "chopped" else " Championship Game" %}
+        {{ gameHeader(season.season + finalTitle, "championship-game-" + season.season, "text-yellow-400") }}
         <div id="championship-game-{{ season.season }}" class="grid grid-cols-1 md:grid-cols-2 gap-8">
           {{ gameSide(champ, winnerScore, season.championship.winnerRoster, {
             borderClass: "border-yellow-400/50", ringClass: "border-yellow-400",

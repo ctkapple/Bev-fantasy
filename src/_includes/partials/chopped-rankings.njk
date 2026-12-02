@@ -1,0 +1,61 @@
+{% set stats = leagueStats[league.slug] %}
+{% set season = stats.historical | last %}
+{% if not season %}
+<p class="text-text-secondary text-sm">No completed Chopped season yet.</p>
+{% else %}
+<div class="rankings">
+  <section class="card rank-rafters-card">
+    <header class="rank-section-head">
+      <div>
+        <p class="rank-eyebrow">Hardware</p>
+        <h1 class="rank-title">The Rafters</h1>
+      </div>
+      <p class="rank-section-note">Champions and runners-up from {{ league.name }}.</p>
+    </header>
+    <div class="rank-rafters">{{ league | leagueRafters(stats.aggregates, people) | raftersMarkup | safe }}</div>
+  </section>
+
+  <section class="card rank-table-card">
+    <header class="rank-section-head">
+      <div>
+        <p class="rank-eyebrow">{{ season.season }} Final Standings</p>
+        <h2 class="rank-title">The Table</h2>
+      </div>
+      <p class="rank-section-note">Finish is determined by when each team was chopped. Click a column to sort.</p>
+    </header>
+    <div class="overflow-x-auto">
+      <table class="stat-table rank-table">
+        <thead>
+          <tr>
+            <th class="px-3 py-3" data-sort="rank">Finish <span class="sort-arrow"></span></th>
+            <th class="px-3 py-3" data-sort="manager">Manager <span class="sort-arrow"></span></th>
+            <th class="px-3 py-3 text-right" data-sort="weeks">Weeks Played <span class="sort-arrow"></span></th>
+            <th class="px-3 py-3 text-right" data-sort="pf">Points For <span class="sort-arrow"></span></th>
+            <th class="px-3 py-3 text-right" data-sort="ppg">Pts/Game <span class="sort-arrow"></span></th>
+            <th class="px-3 py-3 text-right" data-sort="best">Best Week <span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for finish in season.standings %}
+          {% set m = finish.manager %}
+          <tr>
+            <td class="px-3 py-2" data-value="{{ loop.index }}"><span class="rank-pos">{{ loop.index }}</span></td>
+            <td class="px-3 py-2" data-value="{{ m.displayName }}">
+              <span class="rank-holder">
+                <img src="{{ m.avatar }}" alt="" loading="lazy" onclick="window.expandAvatar && window.expandAvatar(this.src)">
+                <span class="whitespace-nowrap">{{ m.displayName }}</span>
+                {% if m.userId == season.championship.winnerId %}<span class="rank-crown" title="Reigning Champ">{% icon "crown", "icon" %}</span>{% endif %}
+              </span>
+            </td>
+            <td class="px-3 py-2 text-right" data-value="{{ finish.results.length }}">{{ finish.results.length }}</td>
+            <td class="px-3 py-2 text-right" data-value="{{ finish.pointsFor }}">{{ finish.pointsFor | decimal2 }}</td>
+            <td class="px-3 py-2 text-right" data-value="{{ finish.pointsPerGame }}">{{ finish.pointsPerGame | decimal2 }}</td>
+            <td class="px-3 py-2 text-right" data-value="{{ finish.bestScore }}">{{ finish.bestScore | decimal2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endif %}

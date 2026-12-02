@@ -1,0 +1,50 @@
+{
+  "slug": "chopped",
+  "name": "Capitalism Simulator",
+  "tagline": "Guillotine Sidepot",
+  "footerTagline": "Capitalism Simulator • Guillotine Sidepot",
+  "format": "chopped",
+  "currentLeagueId": "1395188552832159744",
+  "tabs": [
+    { "id": "dashboard", "label": "Rankings", "template": "dashboard" },
+    { "id": "myteam", "label": "My Team", "template": "myteam" },
+    { "id": "graveyard", "label": "Graveyard", "template": "graveyard" },
+    { "id": "faab", "label": "FAAB", "template": "chopped-faab" },
+    { "id": "records", "label": "Records", "template": "records" },
+    { "id": "rosters", "label": "Championships", "template": "championships" },
+    { "id": "earnings", "label": "Earnings", "template": "earnings" }
+  ],
+  "managerInfoMap": {
+    "wgd": { "name": "Will Dooling", "avatar": "/assets/will.png" },
+    "manzom": { "name": "Matt Manzo", "avatar": "/assets/Manzo.png" },
+    "ajohnstone34": { "name": "Andrew Johnstone", "avatar": "/assets/andy.jpg" },
+    "loperz": { "name": "Matt Pitman", "avatar": "/assets/pitman.png" },
+    "jonesj83": { "name": "Johnny Jones", "avatar": "/assets/johhny.png" },
+    "kpflats": { "name": "Kevin Flaherty", "avatar": "/assets/kev.jpg" },
+    "cademarc": { "name": "Connor Cademartori", "avatar": "/assets/connor.jpg" },
+    "jrbates3413": { "name": "Sam Abate", "avatar": "/assets/Sam.png" },
+    "mzeroka": { "name": "Malcolm Zeroka", "avatar": "/assets/Malcolm.jpg" },
+    "brianharty": { "name": "Brian Harty", "avatar": "/assets/brian.png" },
+    "bigxp3te": { "name": "Peter Coluntino", "avatar": "/assets/pete-and-richy.png" },
+    "kmore531196": { "name": "Kevin Morency", "avatar": "/assets/kevm.png" }
+  },
+  "earnings": {
+    "buyIn": 20,
+    "payoutStructure": { "champion": "the full pot" },
+    "note": "In 2026, 12 owners paid $20 each. Andrew Johnstone took the full $240 pot.",
+    "ledger": {
+      "Will Dooling": { "byYear": { "2026": 0 } },
+      "Matt Manzo": { "byYear": { "2026": 0 } },
+      "Andrew Johnstone": { "byYear": { "2026": 240 } },
+      "Matt Pitman": { "byYear": { "2026": 0 } },
+      "Johnny Jones": { "byYear": { "2026": 0 } },
+      "Kevin Flaherty": { "byYear": { "2026": 0 } },
+      "Connor Cademartori": { "byYear": { "2026": 0 } },
+      "Sam Abate": { "byYear": { "2026": 0 } },
+      "Malcolm Zeroka": { "byYear": { "2026": 0 } },
+      "Brian Harty": { "byYear": { "2026": 0 } },
+      "Peter Coluntino": { "byYear": { "2026": 0 } },
+      "Kevin Morency": { "byYear": { "2026": 0 } }
+    }
+  }
+}

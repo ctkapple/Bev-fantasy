@@ -1,0 +1,56 @@
+<div class="chop-ledger">
+  <section class="card">
+    <div class="chop-section-heading">
+      <h2>Waiver Spending</h2>
+      <p>${{ season.budget | commas }} starting budget</p>
+    </div>
+    <div class="chop-spending-list" role="group" aria-label="Select a manager">
+      {% for row in faab.managers %}
+      {% set m = row.manager %}
+      <button type="button" class="chop-spending-row" data-chop-manager="{{ m.rosterId }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="chop-ledger-{{ m.rosterId }}">
+        <span class="chop-identity"><img class="chop-avatar" src="{{ m.avatar }}" alt="" loading="lazy"><strong>{{ m.displayName }}</strong></span>
+        <strong class="chop-spending-amount">${{ m.claims | commas }}</strong>
+        <span class="chop-bar" aria-hidden="true"><span style="width:{{ row.bar }}%"></span></span>
+      </button>
+      {% endfor %}
+    </div>
+    {% if faab.transferred.length %}
+    <div class="mt-5">
+      <h3 class="font-semibold mb-2">FAAB Transfers</h3>
+      <ul>
+        {% for transfer in faab.transferred %}
+        <li class="flex flex-wrap justify-between gap-x-2 border-t border-border py-2 text-sm">
+          <span><span class="text-text-secondary">Week {{ transfer.week }}</span> · {{ transfer.sender }} → {{ transfer.receiver }}</span><strong>${{ transfer.amount | commas }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="card" id="chop-manager-ledger">
+    {% for row in faab.managers %}
+    {% set m = row.manager %}
+    <section id="chop-ledger-{{ m.rosterId }}" data-chop-ledger="{{ m.rosterId }}"{% if not loop.first %} hidden{% endif %}>
+      <h2 class="chop-identity text-lg font-bold"><img class="chop-avatar" src="{{ m.avatar }}" alt="" loading="lazy">{{ m.displayName }}</h2>
+      <dl class="grid grid-cols-3 gap-2 my-4">
+        <div><dt class="chop-stat-label">Claim Spending</dt><dd class="font-bold">${{ m.claims | commas }}</dd></div>
+        <div><dt class="chop-stat-label">Sent</dt><dd class="font-bold">${{ m.sent | commas }}</dd></div>
+        <div><dt class="chop-stat-label">Received</dt><dd class="font-bold">${{ m.received | commas }}</dd></div>
+      </dl>
+      <h3 class="font-semibold mb-2">Bids & Pickups</h3>
+      <ul>
+        {% for bid in row.history | reverse %}
+        <li class="chop-ledger-entry">
+          <span class="text-text-secondary">Wk {{ bid.week }}</span>
+          <span><span class="pos-{{ bid.player.position }}">{{ bid.player.name }}</span> <small class="text-text-secondary">{{ "Free agent" if not bid.isWaiver else ("Won" if bid.won else "Unsuccessful") }}</small></span>
+          <strong>{% if bid.amount is number %}${{ bid.amount | commas }}{% else %}—{% endif %}</strong>
+        </li>
+        {% else %}
+        <li class="text-sm text-text-secondary">No bids or pickups recorded.</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+</div>

@@ -11,7 +11,9 @@ eleventyComputed:
 ---
 {% set aggregate = leagueStats[league.slug].aggregates %}
 
-{% if not aggregate or aggregate.seasons.length == 0 %}
+{% if league.format == "chopped" %}
+{% include "partials/chopped-myteam.njk" %}
+{% elif not aggregate or aggregate.seasons.length == 0 %}
 <p class="text-text-secondary text-sm">No completed seasons yet.</p>
 {% else %}
 <div class="card mb-6">

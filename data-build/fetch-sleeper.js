@@ -24,6 +24,7 @@ import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchWithRetry } from "./fetch-with-retry.js";
+import { buildChoppedSeason, aggregateChopped } from "./chopped-season.js";
 import { processSeason, aggregateSeasons, buildPrimaryUserIdMap } from "../src/scripts/season-processor.mjs";
 import { fetchTradeDraft, fetchTradeTransactions, processTradeSeason, tradeSeasonSnapshot } from "../src/scripts/trade-feed.mjs";
 import {
@@ -89,6 +90,25 @@ async function fetchHistoricalSeasonRaw(leagueObj, includeOffseasonTrades) {
     fetchWeeklyMap(leagueId, "transactions", MAX_REGULAR_SEASON_WEEK, includeOffseasonTrades ? 0 : 1),
   ]);
   return { users, rosters, matchupsByWeek, transactionsByWeek, winnersBracket, losersBracket };
+}
+
+async function fetchChoppedSeason(config, league, nflPlayers) {
+  const base = SLEEPER_BASE + "/league/" + league.league_id;
+  const weeks = Array.from(
+    { length: league.settings.last_scored_leg - league.settings.start_week + 1 },
+    (_, index) => league.settings.start_week + index
+  );
+  const fetchWeeks = async (endpoint) => Object.fromEntries(
+    await Promise.all(weeks.map(async (week) => [week, await fetchWithRetry(base + "/" + endpoint + "/" + week)]))
+  );
+  const [users, rosters, matchups, transactions, picks] = await Promise.all([
+    fetchWithRetry(base + "/users"),
+    fetchWithRetry(base + "/rosters"),
+    fetchWeeks("matchups"),
+    fetchWeeks("transactions"),
+    fetchWithRetry(SLEEPER_BASE + "/draft/" + league.draft_id + "/picks"),
+  ]);
+  return buildChoppedSeason(config, league, { users, rosters, matchups, transactions, picks, nflPlayers });
 }
 
 async function buildTradeLog(config, chain, historical, currentUsers, nflPlayers) {
@@ -432,6 +452,14 @@ async function buildLeague(config) {
   // is mid-season) before changing this.
   const historicalSeasons = chain.filter((l) => l.status === "complete");
   const currentSeason = chain[chain.length - 1];
+  if (config.format === "chopped") {
+    const nflPlayers = await fetchWithRetry(SLEEPER_BASE + "/players/nfl");
+    const history = [];
+    for (const season of historicalSeasons) history.push(await fetchChoppedSeason(config, season, nflPlayers));
+    await writeLeagueData(config.slug, history, aggregateChopped(history));
+    console.log(`  Done: ${history.length} completed Chopped season(s).`);
+    return;
+  }
   console.log(
     `  ${chain.length} season(s) in chain, ${historicalSeasons.length} marked "complete" (historical).` +
       (historicalSeasons.includes(currentSeason) ? "" : ` Current season (${currentSeason.season}, status="${currentSeason.status}") excluded - fetched live client-side instead.`)
