@@ -1,0 +1,34 @@
+---
+pagination:
+  data: leaguesByTab.pickem-records
+  size: 1
+  alias: league
+permalink: "/{{ league.slug }}/records/"
+layout: layouts/league-shell.njk
+currentTab: records
+eleventyComputed:
+  title: "{{ league.name }} — Records"
+---
+{% set records = leagueStats[league.slug].pickem | pickemRecords(league.managerInfoMap) %}
+<header class="mb-4 mt-6">
+  <h1 class="rank-title">Pick’em Records</h1>
+  <p class="mt-1 text-sm text-text-secondary">Weekly accuracy uses the full NFL slate. Field gaps compare one score with the average of the other entries that week.</p>
+</header>
+<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+  {% for record in records %}
+  <section class="card">
+    <h2 class="mb-3 text-lg font-semibold text-accent-500">{% icon record.icon, "icon mr-1" %}{{ record.title }}</h2>
+    {% for row in record.rows %}
+    <div class="record-row gap-3">
+      <div>
+        <p class="text-sm font-semibold">{{ row.name }}</p>
+        <p class="text-xs text-text-secondary">{% if row.when %}{{ row.when }} · {% endif %}{{ row.detail }}</p>
+      </div>
+      <span class="shrink-0 text-lg font-bold tabular-nums">{{ row.displayValue }}</span>
+    </div>
+    {% else %}
+    <p class="py-4 text-center text-sm text-text-muted">Not enough data yet.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>

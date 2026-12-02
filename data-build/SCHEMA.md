@@ -96,6 +96,23 @@ league and, for a co-owned team, their `share` of it. `validate-build.js` fails
 the build if a ledger name resolves to nobody or a franchise's shares don't sum
 to 1 — both are silent money bugs otherwise.
 
+## Pick’em sidepot
+
+`src/leagues/pickem/archive.json` saves Sleeper’s reported weekly scores by
+season and entry, plus completed NFL game counts by week. The Results page
+sums points. Rankings and Records use correct picks per completed game in
+weeks where the entrant has a score. The
+daily archive workflow saves updates to the repository, and the regular site
+build publishes from the archive. Run `npm run archive:pickem` to refresh it
+locally. On renewal, update `currentLeagueId` in `src/leagues/pickem.json`;
+the refresh follows Sleeper’s prior-season links and retains saved seasons.
+
+Maintain gross winnings in the Pick’em config’s earnings ledger. Its year
+keys identify seasons covered by the financial ledger. Set `buyInByYear`
+for seasons whose entry fee differs from the default `buyIn`. Unconfirmed
+financial seasons can still appear in Results. Record the 2026 winner’s
+payout in that entrant’s `byYear` once the pool settles.
+
 ## Known gaps / TODOs left for the commissioner to fill in
 - `mergeAggregates()` has one documented precision limitation for the Legends
   tab when merging a live season (see the comment block atop `merge.js`) —

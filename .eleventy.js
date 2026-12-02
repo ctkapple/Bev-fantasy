@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { buildEarningsView } from "./lib/earnings-model.js";
 import { buildChoppedFaab } from "./lib/chopped-faab.js";
+import { pickemRankings, pickemRecords, pickemResults } from "./lib/pickem.js";
 import { buildRankingsView, buildRafters } from "./lib/rankings-model.js";
 import { tradeSeasonSnapshot } from "./src/scripts/trade-feed.mjs";
 import { renderTradeCards } from "./src/scripts/trade-view.mjs";
@@ -128,6 +129,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("raftersMarkup", raftersMarkup);
   eleventyConfig.addFilter("leagueRafters", buildRafters);
   eleventyConfig.addFilter("choppedFaab", buildChoppedFaab);
+  eleventyConfig.addFilter("pickemResults", pickemResults);
+  eleventyConfig.addFilter("pickemRankings", pickemRankings);
+  eleventyConfig.addFilter("pickemRecords", pickemRecords);
   eleventyConfig.addFilter("climbMarkup", climbMarkup);
   eleventyConfig.addFilter("climbLegendMarkup", climbLegendMarkup);
   eleventyConfig.addFilter("standingsMarkup", standingsMarkup);

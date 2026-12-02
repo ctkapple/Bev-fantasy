@@ -435,6 +435,8 @@ async function buildPollSnapshot(config, currentSeason) {
 }
 
 async function buildLeague(config) {
+  // Pick’em pages build from the versioned archive even when Sleeper is unavailable.
+  if (config.format === "pickem") return;
   console.log(`\n=== ${config.slug} (${config.name}) ===`);
   const hasTradeLog = config.tabs.some(tab => tab.template === "trades");
   const chain = await walkSeasonChain(config.currentLeagueId);

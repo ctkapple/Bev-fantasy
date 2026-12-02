@@ -202,6 +202,24 @@ for (const league of configs) {
 // or a structure-only preview build with no fetch step).
 if (!process.env.ALLOW_EMPTY_LEAGUE_DATA) {
   for (const league of configs) {
+    if (league.format === "pickem") {
+      const archivePath = path.join(leaguesDir, league.slug, "archive.json");
+      const seasons = existsSync(archivePath) ? JSON.parse(readFileSync(archivePath, "utf-8")) : [];
+      if (!seasons.length) {
+        errors.push(`No saved Pick’em seasons for "${league.slug}". Run npm run archive:pickem.`);
+      }
+      for (const season of seasons) {
+        for (const entry of season.entries) {
+          for (const [week, correct] of Object.entries(entry.weekly)) {
+            const games = season.gamesByWeek?.[week];
+            if (!Number.isInteger(games) || games < 1 || !Number.isInteger(correct) || correct < 0 || correct > games) {
+              errors.push(`Invalid Pick’em score or slate for ${season.year} Week ${week}, entry ${entry.rosterId}.`);
+            }
+          }
+        }
+      }
+      continue;
+    }
     const histPath = path.join(leaguesDir, league.slug, "data", "historical.json");
     if (!existsSync(histPath)) {
       errors.push(
@@ -229,7 +247,8 @@ if (errors.length > 0) {
 
 const seasonCounts = configs
   .map((l) => {
-    const p = path.join(leaguesDir, l.slug, "data", "historical.json");
+    const file = l.format === "pickem" ? "archive.json" : "data/historical.json";
+    const p = path.join(leaguesDir, l.slug, file);
     const n = existsSync(p) ? JSON.parse(readFileSync(p, "utf-8")).length : 0;
     return `${l.slug}=${n}`;
   })
@@ -238,5 +257,5 @@ const seasonCounts = configs
 console.log(
   `[validate-build] OK - ${configs.length} league(s), ` +
     `${configs.reduce((n, l) => n + l.tabs.length, 0)} nav links, all assets resolve. ` +
-    `Frozen seasons: ${seasonCounts}`
+    `Saved seasons: ${seasonCounts}`
 );

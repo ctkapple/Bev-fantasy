@@ -1,0 +1,66 @@
+---
+pagination:
+  data: leaguesByTab.pickem-rankings
+  size: 1
+  alias: league
+permalink: "/{{ league.slug }}/"
+layout: layouts/league-shell.njk
+currentTab: dashboard
+eleventyComputed:
+  title: "{{ league.name }} — Rankings"
+---
+{% set view = leagueStats[league.slug].pickem | pickemRankings(league.managerInfoMap, people) %}
+<div class="rankings">
+  <h1 class="mt-4 text-3xl font-bold">{{ league.name }}</h1>
+  <section class="card rank-rafters-card">
+    <header class="rank-section-head">
+      <h2 class="rank-title">The Rafters</h2>
+    </header>
+    <div class="rank-rafters">{{ view.rafters | raftersMarkup | safe }}</div>
+  </section>
+
+  <section class="card rank-table-card">
+    <header class="rank-section-head">
+      <h2 class="rank-title">All-Time Accuracy</h2>
+      <p class="rank-section-note">Every season combined. Click a column to sort.</p>
+    </header>
+    {% if view.rows.length %}
+    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="All-time Pick’em rankings">
+      <table class="stat-table rank-table whitespace-nowrap">
+        <thead>
+          <tr>
+            <th scope="col" class="px-3 py-3" data-sort="rank"># <span class="sort-arrow"></span></th>
+            <th scope="col" class="px-3 py-3 text-left" data-sort="entrant">Entrant <span class="sort-arrow"></span></th>
+            <th scope="col" class="px-3 py-3 text-right" data-sort="accuracy">Accuracy <span class="sort-arrow">▼</span></th>
+            <th scope="col" class="px-3 py-3 text-right" data-sort="correct">Correct <span class="sort-arrow"></span></th>
+            <th scope="col" class="px-3 py-3 text-right" data-sort="games">Games <span class="sort-arrow"></span></th>
+            <th scope="col" class="px-3 py-3 text-right" data-sort="average">Avg. Correct / Week <span class="sort-arrow"></span></th>
+            <th scope="col" class="px-3 py-3 text-right" data-sort="weeks">Weeks <span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in view.rows %}
+          <tr>
+            <td class="px-3 py-2" data-value="{{ row.rank }}">{{ row.rank }}</td>
+            <td class="px-3 py-2" data-value="{{ row.name }}">
+              <div class="flex items-center gap-2 font-semibold">
+                {% if row.avatar %}<img src="{{ row.avatar }}" alt="" class="h-7 w-7 rounded-full object-cover" loading="lazy">{% endif %}
+                {{ row.name }}
+              </div>
+            </td>
+            <td class="px-3 py-2 text-right font-bold" data-value="{{ row.accuracy }}">{{ row.accuracyText }}</td>
+            <td class="px-3 py-2 text-right">{{ row.correct }}</td>
+            <td class="px-3 py-2 text-right">{{ row.games }}</td>
+            <td class="px-3 py-2 text-right" data-value="{{ row.average }}">{{ row.averageText }}</td>
+            <td class="px-3 py-2 text-right">{{ row.weeks }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="rank-hint">Accuracy is correct picks divided by completed NFL games in weeks where Sleeper posted a score for the entrant. A game without a pick still counts toward the slate.</p>
+    {% else %}
+    <p class="rank-empty">Rankings will appear once weekly scores and game counts are available.</p>
+    {% endif %}
+  </section>
+</div>

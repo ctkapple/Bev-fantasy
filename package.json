@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "archive:pickem": "node data-build/archive-pickem.js",
     "fetch-data": "node data-build/fetch-sleeper.js",
     "build:css": "tailwindcss -i ./src/styles/main.css -o ./_site/assets/css/main.css --minify",
     "build:js": "node data-build/bundle-js.js",

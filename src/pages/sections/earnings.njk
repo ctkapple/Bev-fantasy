@@ -11,7 +11,7 @@ eleventyComputed:
 ---
 {% set aggregate = leagueStats[league.slug].aggregates %}
 
-{% if not aggregate or aggregate.seasons.length == 0 %}
+{% if league.format != "pickem" and (not aggregate or aggregate.seasons.length == 0) %}
 <p class="text-text-secondary text-sm">No completed seasons yet.</p>
 {% else %}
 

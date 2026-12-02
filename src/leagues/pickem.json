@@ -1,0 +1,38 @@
+{
+  "slug": "pickem",
+  "name": "Degen Only: Bev Pick Ems",
+  "tagline": "NFL Pick’em Sidepot",
+  "format": "pickem",
+  "currentLeagueId": "1400939019570814976",
+  "tabs": [
+    { "id": "dashboard", "label": "Rankings", "template": "pickem-rankings" },
+    { "id": "results", "label": "Results", "template": "pickem" },
+    { "id": "records", "label": "Records", "template": "pickem-records" },
+    { "id": "earnings", "label": "Earnings", "template": "earnings" }
+  ],
+  "earnings": {
+    "buyIn": 40,
+    "payoutStructure": { "champion": "the full pot" },
+    "note": "The 2026 pool has eight $40 entries and a $320 winner-take-all pot. Payouts are pending. The 2025 buy-ins and payouts are unconfirmed and excluded from earnings totals.",
+    "ledger": {
+      "Will Dooling": { "byYear": { "2026": 0 } },
+      "Andrew Johnstone": { "byYear": { "2026": 0 } },
+      "Connor Cademartori": { "byYear": { "2026": 0 } },
+      "Matt Pitman": { "byYear": { "2026": 0 } },
+      "Matt Manzo": { "byYear": { "2026": 0 } },
+      "Kevin Flaherty": { "byYear": { "2026": 0 } },
+      "Patrick Gavin": { "byYear": { "2026": 0 } },
+      "Sam Abate": { "byYear": { "2026": 0 } }
+    }
+  },
+  "managerInfoMap": {
+    "wgd": { "name": "Will Dooling" },
+    "ajohnstone34": { "name": "Andrew Johnstone" },
+    "cademarc": { "name": "Connor Cademartori" },
+    "loperz": { "name": "Matt Pitman" },
+    "manzom": { "name": "Matt Manzo" },
+    "kpflats": { "name": "Kevin Flaherty" },
+    "patgavin": { "name": "Patrick Gavin" },
+    "jrbates3413": { "name": "Sam Abate" }
+  }
+}

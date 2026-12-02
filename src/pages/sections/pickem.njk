@@ -1,0 +1,61 @@
+---
+pagination:
+  data: leaguesByTab.pickem
+  size: 1
+  alias: league
+permalink: "/{{ league.slug }}/results/"
+layout: layouts/league-shell.njk
+currentTab: results
+eleventyComputed:
+  title: "{{ league.name }} — Results"
+---
+<h1 class="mt-8 text-3xl font-bold">{{ league.name }}</h1>
+{% set seasons = leagueStats[league.slug].pickem | pickemResults(league.managerInfoMap) %}
+{% if seasons.length > 1 %}
+<nav class="mt-4 flex gap-4 text-accent-400" aria-label="Pick’em seasons">
+  {% for season in seasons %}
+  <a href="#season-{{ season.year }}" class="underline">{{ season.year }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% for season in seasons %}
+<section id="season-{{ season.year }}" class="card mt-6 p-4 md:p-6">
+  <h2 class="text-2xl font-bold">{{ season.year }} {{ "Final Standings" if season.complete else "Standings" }}</h2>
+  <p class="mt-1 text-sm text-text-secondary">
+    {{ season.scoring }}{% if season.latestWeek %} · Through Week {{ season.latestWeek }}{% endif %}
+  </p>
+  {% if season.latestWeek %}
+  <div class="mt-4 overflow-x-auto" tabindex="0" role="region" aria-label="{{ season.year }} standings and weekly scores">
+    <table class="w-full whitespace-nowrap text-sm tabular-nums">
+      <caption class="sr-only">{{ season.year }} season totals and weekly points by entrant</caption>
+      <thead class="border-b border-border text-text-secondary">
+        <tr>
+          <th scope="col" class="p-2 text-right">Rank</th>
+          <th scope="col" class="p-2 text-left">Entrant</th>
+          <th scope="col" class="p-2 text-right">Total</th>
+          {% for week in season.weeks %}
+          <th scope="col" class="px-3 py-2 text-right">Wk {{ week }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in season.rows %}
+        <tr class="border-b border-border">
+          <td class="p-2 text-right">{{ row.rank }}</td>
+          <th scope="row" class="p-2 text-left font-semibold">{{ row.name }}</th>
+          <td class="p-2 text-right font-bold">{{ row.total }}</td>
+          {% for score in row.scores %}
+          <td class="px-3 py-2 text-right text-text-secondary">{{ score }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-4 text-text-secondary">Weekly scores will appear after Sleeper posts the first results.</p>
+  {% endif %}
+</section>
+{% else %}
+<p class="mt-4 text-text-secondary">No archived scores yet.</p>
+{% endfor %}
