@@ -6,9 +6,6 @@ permalink: /index.html
 hideTopBanner: true
 ---
 <div class="container mx-auto max-w-3xl px-4 min-h-screen flex items-center justify-center">
-  <nav class="absolute right-4 top-3 sm:right-8" aria-label="League shortcut">
-    <a href="/chopped/" class="league-nav-link" aria-label="Capitalism Simulator">CS</a>
-  </nav>
   <div class="w-full">
     <div class="home-hero">
       <div class="home-hero-logo-wrap">
@@ -18,37 +15,19 @@ hideTopBanner: true
       <p class="home-hero-tagline">Select a league to view all-time stats, records, and more.</p>
     </div>
 
-    <main class="home-cards">
-      <div class="home-cards-row">
-        <a href="/jrwll/" class="card card-hub home-card">
-          <p class="home-card-title">Keeper</p>
-          <p class="home-card-subtitle">JRWLL</p>
-        </a>
-        <a href="/sb3/" class="card card-hub home-card">
-          <p class="home-card-title">Dynasty</p>
-          <p class="home-card-subtitle">SuperBeef</p>
-        </a>
-      </div>
-      <div class="home-cards-row">
-        <a href="/bb/" class="card card-hub home-card home-card-sm w-full">
-          <p class="home-card-title">BestBall</p>
-          <p class="home-card-subtitle">Sidepot</p>
-        </a>
-        <a href="/chopped/" class="card card-hub home-card home-card-sm w-full">
-          <p class="home-card-title">Guillotine</p>
-          <p class="home-card-subtitle">Sidepot</p>
-        </a>
-      </div>
-      <div class="home-cards-row">
-        <a href="/pickem/" class="card card-hub home-card home-card-sm w-full">
-          <p class="home-card-title">Pick’em</p>
-          <p class="home-card-subtitle">Sidepot</p>
-        </a>
-        <a href="/unaffiliated/dd/" class="card card-hub home-card home-card-sm home-card-muted w-full">
-          <p class="home-card-title">Unaffiliated</p>
-          <p class="home-card-subtitle">DD</p>
-        </a>
-      </div>
+    <main class="home-cards sm:grid-cols-3">
+      <a href="/sb3/" class="card card-hub home-card">
+        <p class="home-card-title">Dynasty</p>
+        <p class="home-card-subtitle">SuperBeef</p>
+      </a>
+      <a href="/jrwll/" class="card card-hub home-card">
+        <p class="home-card-title">Keeper</p>
+        <p class="home-card-subtitle">JRWLL</p>
+      </a>
+      <a href="/side/" class="card card-hub home-card">
+        <p class="home-card-title">Side</p>
+        <p class="home-card-subtitle">Sidepots &amp; DD</p>
+      </a>
     </main>
 
     <footer class="text-center mt-12 py-6 border-t-2 border-accent-500 text-xs text-text-secondary space-y-1.5">

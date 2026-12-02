@@ -22,13 +22,14 @@
         </a>
         <a href="/sb3/poll/" class="live-poll-nav-link" data-live-poll-link hidden>Live Poll</a>
       </div>
+      {% set activeSection = league.slug %}
+      {% if page.url == "/side/" or league.slug in ["bb", "chopped", "pickem", "unaffiliated/dd"] %}
+        {% set activeSection = "side" %}
+      {% endif %}
       <nav class="league-nav" aria-label="Leagues">
-        {% for slug, abbr in { "sb3": "SB3L", "jrwll": "JRWLL", "bb": "BB", "chopped": "CS", "pickem": "Pick’em" } %}
-          {% if league and league.slug == slug %}
-          <span class="league-nav-link is-active" aria-current="page">{{ abbr }}</span>
-          {% else %}
-          <a href="/{{ slug }}/" class="league-nav-link"{% if slug == "chopped" %} aria-label="Capitalism Simulator"{% endif %}>{{ abbr }}</a>
-          {% endif %}
+        {% for slug, label in { "sb3": "Dynasty", "jrwll": "Keeper", "side": "Side" } %}
+          {% set sectionUrl = "/" + slug + "/" %}
+          <a href="{{ sectionUrl }}" class="league-nav-link{% if activeSection == slug %} is-active{% endif %}"{% if page.url == sectionUrl %} aria-current="page"{% elif activeSection == slug %} aria-current="location"{% endif %}>{{ label }}</a>
         {% endfor %}
       </nav>
     </div>
