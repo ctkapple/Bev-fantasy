@@ -303,8 +303,16 @@ eleventyComputed:
       <p class="exch-section-note">Where each season's {{ league.name }} pot goes.</p>
     </header>
     <dl class="exch-payouts">
+      {% if league.earnings.buyInByYear %}
+      {% for year, fee in league.earnings.buyInByYear | dictsort %}
+      <div class="exch-payout">
+        <dt>{{ year }} Buy-in <small>per entrant</small></dt>
+        <dd>${{ fee }}</dd>
+      </div>
+      {% endfor %}
+      {% endif %}
       {% for item in [
-        { k: "Buy-in", v: league.earnings.buyIn, note: "per manager, per season" },
+        { k: "Buy-in", v: (league.earnings.buyIn if not league.earnings.buyInByYear), note: "per manager, per season" },
         { k: "Champion", v: league.earnings.payoutStructure.champion },
         { k: "Runner-Up", v: league.earnings.payoutStructure.runnerUp },
         { k: "3rd Place", v: league.earnings.payoutStructure.thirdPlace },

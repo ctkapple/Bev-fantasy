@@ -12,8 +12,9 @@
   ],
   "earnings": {
     "buyIn": 40,
+    "buyInByYear": { "2025": 25, "2026": 40 },
     "payoutStructure": { "champion": "the full pot" },
-    "note": "The 2026 pool has eight $40 entries and a $320 winner-take-all pot. Payouts are pending. The 2025 buy-ins and payouts are unconfirmed and excluded from earnings totals.",
+    "note": "The 2026 pool has eight $40 entries and a $320 winner-take-all pot. The 2026 payout is pending. The 2025 payout is unconfirmed, so the earnings totals currently cover 2026.",
     "ledger": {
       "Will Dooling": { "byYear": { "2026": 0 } },
       "Andrew Johnstone": { "byYear": { "2026": 0 } },
