@@ -81,13 +81,11 @@ function renderSpotlight(rows, managers) {
 }
 
 function renderRow(row, managers, pickCount) {
-  const { origin, holder, slot, isPlayoff, isLocked, isChampionPick, slotOdds } = row;
+  const { origin, holder, slot, isLocked, isChampionPick, slotOdds } = row;
   const originalManager = managerFor(origin, managers);
   const currentManager = managerFor(holder, managers);
   const traded = holder && holder.rosterId !== origin.rosterId;
   const originMarkup = !holder || traded ? originalFranchise(originalManager) : "";
-  const value = isPlayoff ? origin.pf : origin.ppts;
-  const metric = isPlayoff ? "PF" : "Max PF";
   const oddsLabel = formatOdds(slotOdds, isLocked);
   const slotFade = 100 * (slot - 1) / (pickCount - 1);
   return `<li class="draft-row${traded ? " is-traded" : ""}" style="--franchise:${holder ? currentManager.color : originalManager.color}">
@@ -98,7 +96,7 @@ function renderRow(row, managers, pickCount) {
     </div>
     <div class="draft-pick-stats">
       <div class="draft-record"><span class="sr-only">Original franchise record</span><strong>${record(origin)}</strong></div>
-      <div class="draft-points"><span class="sr-only">${metric}</span><strong>${points.format(value)}</strong></div>
+      <div class="draft-points"><span class="sr-only">Max PF</span><strong>${points.format(origin.ppts)}</strong></div>
     </div>
     <div class="draft-slot-odds">
       <span class="sr-only">${slotOdds == null ? "Slot odds unavailable" : "Chance of this slot"}</span>

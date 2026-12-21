@@ -12,6 +12,14 @@ export function addResult(roster, score, opponentScore) {
   else roster.ties += 1;
 }
 
+// Sleeper seeds division winners ahead of wild cards. `ranked` is best to worst.
+export function playoffSeeds(ranked, { divisions, playoffTeams }) {
+  if (divisions === 0) return ranked.slice(0, playoffTeams);
+  const winners = [...new Set(ranked.map(team => team.division))]
+    .map(division => ranked.find(team => team.division === division));
+  return [...winners, ...ranked.filter(team => !winners.includes(team))].slice(0, playoffTeams);
+}
+
 export function schedulePairings(data, standings) {
   const remaining = [];
   const rosterIds = new Set(standings.map(roster => roster.rosterId));

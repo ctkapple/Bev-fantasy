@@ -1,4 +1,4 @@
-import { addResult, schedulePairings, seededOddsRandom } from "./odds-simulation.mjs";
+import { addResult, playoffSeeds, schedulePairings, seededOddsRandom } from "./odds-simulation.mjs";
 
 const SIMULATIONS = 100_000;
 const MIN_SCORED_WEEKS = 3;
@@ -9,13 +9,6 @@ function winRate({ wins, losses, ties }) {
 
 function compareStandings(a, b) {
   return winRate(b) - winRate(a) || b.pf - a.pf || b.pa - a.pa;
-}
-
-function playoffSeeds(ranked, { divisions, playoffTeams }) {
-  if (divisions === 0) return ranked.slice(0, playoffTeams);
-  const winners = [...new Set(ranked.map(team => team.division))]
-    .map(division => ranked.find(team => team.division === division));
-  return [...winners, ...ranked.filter(team => !winners.includes(team))].slice(0, playoffTeams);
 }
 
 function bracketConfirms(seeds, bracket, byeCount) {

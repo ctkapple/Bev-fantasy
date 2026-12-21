@@ -1,4 +1,4 @@
-import { addResult, schedulePairings, seededOddsRandom } from "./odds-simulation.mjs";
+import { addResult, playoffSeeds, schedulePairings, seededOddsRandom } from "./odds-simulation.mjs";
 
 const SIMULATIONS = 5000;
 
@@ -16,8 +16,9 @@ function nonPlayoffOrder(standings, seeds) {
     .sort((a, b) => a.ppts - b.ppts || compareStandings(b, a));
 }
 
-function getPlayoffPlan(bracket, standings, playoffTeams) {
-  const matches = [...(bracket ?? [])].sort((a, b) => a.r - b.r || a.m - b.m);
+function getPlayoffPlan(data, standings) {
+  const { winnersBracket, divisions, playoffTeams } = data;
+  const matches = [...(winnersBracket ?? [])].sort((a, b) => a.r - b.r || a.m - b.m);
   const final = matches.find(match => match.p === 1);
   if (!final) return null;
 
@@ -26,7 +27,8 @@ function getPlayoffPlan(bracket, standings, playoffTeams) {
   const entrants = new Set(matches.flatMap(match => [
     match.t1_from ? null : match.t1, match.t2_from ? null : match.t2,
   ]));
-  const seeds = standings.filter(roster => entrants.has(roster.rosterId));
+  const seeds = playoffSeeds(standings, { divisions, playoffTeams: standings.length })
+    .filter(roster => entrants.has(roster.rosterId));
   if (seeds.length !== playoffTeams) return null;
 
   const matchesById = new Map(matches.map(match => [match.m, match]));
@@ -38,14 +40,13 @@ function getPlayoffPlan(bracket, standings, playoffTeams) {
     addTitleMatch(matchesById.get(match.t2_from?.w));
   }
   addTitleMatch(final);
-  return { matches, seeds, titlePath, seedIndex: new Map(seeds.map((r, i) => [r.rosterId, i])) };
+  return { matches, seeds, titlePath, finalRound: final.r, seedIndex: new Map(seeds.map((r, i) => [r.rosterId, i])) };
 }
 
 function playoffOrder(seeds, plan, winner, useResults) {
   const seedIndex = new Map(seeds.map((roster, index) => [roster.rosterId, index]));
   const results = new Map();
   const eliminated = new Map();
-  const placements = new Map();
   const teamIn = (rosterId, from) => {
     if (from) return results.get(from.w ?? from.l)?.[from.w == null ? "l" : "w"];
     return seeds[plan.seedIndex.get(rosterId)]?.rosterId;
@@ -61,17 +62,19 @@ function playoffOrder(seeds, plan, winner, useResults) {
     const l = actual ? match.l : w === a ? b : a;
     results.set(match.m, { w, l });
     if (plan.titlePath.has(match.m)) eliminated.set(l, match.r);
-    if (match.p >= 1 && match.p < seeds.length) {
-      placements.set(w, match.p);
-      placements.set(l, match.p + 1);
-    }
   }
 
-  const finishingOrder = Array(seeds.length).fill(null);
-  for (const [id, place] of placements) finishingOrder[place - 1] = seeds[seedIndex.get(id)];
-  const unplaced = seeds.filter(roster => !placements.has(roster.rosterId))
-    .sort((a, b) => (eliminated.get(b.rosterId) || 0) - (eliminated.get(a.rosterId) || 0));
-  return finishingOrder.map(roster => roster || unplaced.shift()).reverse();
+  // Earlier title-bracket exits pick first. Teams out before the semifinals (no
+  // money game) go by lowest Max PF; semifinal losers go by weaker seed. Third-
+  // and fifth-place games don't affect picks. The champion never exits.
+  const semifinalRound = plan.finalRound - 1;
+  const exitRound = roster => eliminated.get(roster.rosterId) ?? Infinity;
+  return [...seeds].sort((a, b) => {
+    const roundA = exitRound(a), roundB = exitRound(b);
+    if (roundA !== roundB) return roundA - roundB;
+    const maxPfGap = roundA < semifinalRound ? a.ppts - b.ppts : 0;
+    return maxPfGap || seedIndex.get(b.rosterId) - seedIndex.get(a.rosterId);
+  });
 }
 
 function simulate(data, standings, projected, seeds, plan, regularComplete) {
@@ -123,7 +126,7 @@ function simulate(data, standings, projected, seeds, plan, regularComplete) {
       }
     }
     simulated.sort(compareStandings);
-    const qualifiers = regularComplete ? seeds : simulated.slice(0, data.playoffTeams);
+    const qualifiers = regularComplete ? seeds : playoffSeeds(simulated, data);
     const nonPlayoff = nonPlayoffOrder(simulated, qualifiers);
     const firstId = nonPlayoff[0].rosterId;
     first.set(firstId, first.get(firstId) + 1);
@@ -138,11 +141,11 @@ function simulate(data, standings, projected, seeds, plan, regularComplete) {
 export function projectDraftBoard(data) {
   const standings = [...data.rosterSnapshots].sort(compareStandings);
   const regularComplete = data.completedWeek >= data.lastRegularWeek;
-  const plan = getPlayoffPlan(data.winnersBracket, standings, data.playoffTeams);
-  const seeds = regularComplete && plan ? plan.seeds : standings.slice(0, data.playoffTeams);
+  const plan = getPlayoffPlan(data, standings);
+  const seeds = regularComplete && plan ? plan.seeds : playoffSeeds(standings, data);
   const nonPlayoff = nonPlayoffOrder(standings, seeds);
   const chooseHigherSeed = (a, b, seedIndex) => seedIndex.get(a) < seedIndex.get(b) ? a : b;
-  const playoff = regularComplete && plan ? playoffOrder(seeds, plan, chooseHigherSeed, true) : [...seeds].reverse();
+  const playoff = plan ? playoffOrder(seeds, plan, chooseHigherSeed, regularComplete) : [...seeds].reverse();
   const projected = [...nonPlayoff, ...playoff];
   const byRosterId = new Map(standings.map(roster => [roster.rosterId, roster]));
   const owners = data.tradedPicks && new Map(data.tradedPicks
@@ -153,13 +156,12 @@ export function projectDraftBoard(data) {
   if (regularComplete && plan) {
     nonPlayoff.forEach(roster => locked.add(roster.rosterId));
     const complete = match => byRosterId.has(match.w) && byRosterId.has(match.l) && match.w !== match.l;
-    const placementMatches = plan.matches.filter(match => match.p >= 1 && match.p < playoff.length && complete(match));
-    for (const match of placementMatches) {
-      locked.add(match.w);
+    // A round's slots are set once every title-bracket game in it is final.
+    const titleMatches = plan.matches.filter(match => plan.titlePath.has(match.m));
+    for (const match of titleMatches) {
+      if (!titleMatches.every(other => other.r !== match.r || complete(other))) continue;
       locked.add(match.l);
-    }
-    if (locked.size === projected.length - 1 || plan.matches.every(complete)) {
-      playoff.forEach(roster => locked.add(roster.rosterId));
+      if (match.p === 1) locked.add(match.w);
     }
   }
   const estimates = locked.size === projected.length ? null : simulate(data, standings, projected, seeds, plan, regularComplete);

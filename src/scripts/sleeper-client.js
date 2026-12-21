@@ -166,7 +166,7 @@ function normalizeOddsSeason(leagueConfig, leagueObj, users, rosters) {
 // schedule and trade ledger instead of transactions or the NFL player database.
 export async function getDraftOddsData(leagueConfig) {
   const { slug, currentLeagueId: leagueId } = leagueConfig;
-  const cacheSlug = `${slug}:draft-odds`;
+  const cacheSlug = `${slug}:draft-odds:divisions`; // Older cached payloads lack divisions.
   const cached = readCache(cacheSlug, leagueId);
   if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
     return { ...cached.payload, fetchedAt: cached.fetchedAt };
@@ -193,10 +193,13 @@ export async function getDraftOddsData(leagueConfig) {
     const matchupsByWeek = Object.fromEntries(Object.entries(weeks).map(([week, matchups]) => [
       week, matchups.map(({ roster_id, matchup_id, points }) => ({ roster_id, matchup_id, points })),
     ]));
+    const divisionByRoster = new Map(rosters.map(roster => [roster.roster_id, roster.settings?.division]));
     const payload = {
-      season, managers, rosterSnapshots, firstWeek, lastRegularWeek, completedWeek, matchupsByWeek,
+      season, managers, firstWeek, lastRegularWeek, completedWeek, matchupsByWeek,
+      rosterSnapshots: rosterSnapshots.map(roster => ({ ...roster, division: divisionByRoster.get(roster.rosterId) })),
       rosterCount: leagueObj.total_rosters || settings.num_teams,
       playoffTeams: settings.playoff_teams || 7,
+      divisions: settings.divisions ?? 0,
       medianGame: Boolean(settings.league_average_match),
       maxPfAvailable: rosters.every(roster => Number.isFinite(roster.settings?.ppts)),
       tradedPicks: Array.isArray(tradedPicks) ? tradedPicks : null,
