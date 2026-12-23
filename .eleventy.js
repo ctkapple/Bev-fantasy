@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { buildEarningsView } from "./lib/earnings-model.js";
 import { buildChoppedFaab } from "./lib/chopped-faab.js";
+import { buildFaabView, faabBidsMarkup, faabTotalsMarkup } from "./lib/faab.js";
 import { pickemRankings, pickemRecords, pickemResults } from "./lib/pickem.js";
 import { buildRankingsView, buildRafters } from "./lib/rankings-model.js";
+import { legacyListMarkup, recordListMarkup, recordRow } from "./lib/records-markup.js";
+import { tallyLegacies } from "./src/scripts/season-processor.mjs";
 import { tradeSeasonSnapshot } from "./src/scripts/trade-feed.mjs";
 import { renderTradeCards } from "./src/scripts/trade-view.mjs";
 import {
@@ -85,18 +88,16 @@ export default function (eleventyConfig) {
   // Escapes "</" so a string value can never prematurely close the script tag.
   eleventyConfig.addFilter("dump", (obj) => JSON.stringify(obj ?? null).replace(/<\//g, "<\\/"));
 
-  // FAAB tab helpers: SeasonData.faabBids only carries a bare managerId, so
-  // flatten-and-resolve-names lives here rather than as nested Nunjucks loops.
-  eleventyConfig.addFilter("topFaabBids", (historical, n = 15) => {
-    const all = (historical || []).flatMap((season) =>
-      (season.faabBids || []).map((bid) => ({
-        ...bid,
-        season: season.season,
-        managerName: season.managers[bid.managerId]?.displayName || "Unknown",
-      }))
-    );
-    return all.sort((a, b) => b.amount - a.amount).slice(0, n);
-  });
+  // --- FAAB, Records and Legends tabs --------------------------------------
+  // Same arrangement as the Rankings tab below: shared with the browser, which
+  // redraws these regions once the live current season is folded in.
+  eleventyConfig.addFilter("faabView", buildFaabView);
+  eleventyConfig.addFilter("faabBids", faabBidsMarkup);
+  eleventyConfig.addFilter("faabTotals", faabTotalsMarkup);
+  eleventyConfig.addFilter("recordRow", recordRow);
+  eleventyConfig.addFilter("recordList", recordListMarkup);
+  eleventyConfig.addFilter("legacyList", legacyListMarkup);
+  eleventyConfig.addFilter("legacyTallies", tallyLegacies);
 
   // Earnings tab: championship-count-based payout, e.g. bb.json's model
   // (total = sum of payoutsByYear[y] for every y a manager won it all).
@@ -140,18 +141,6 @@ export default function (eleventyConfig) {
     seasons: (stats?.historical || []).map(tradeSeasonSnapshot), drafts: {},
   });
   eleventyConfig.addFilter("tradeCards", renderTradeCards);
-
-  eleventyConfig.addFilter("faabTotalsByManager", (historical, managers) => {
-    const totals = {};
-    for (const season of historical || []) {
-      for (const bid of season.faabBids || []) {
-        totals[bid.managerId] = (totals[bid.managerId] || 0) + bid.amount;
-      }
-    }
-    return Object.entries(totals)
-      .map(([managerId, total]) => ({ managerId, total, displayName: managers?.[managerId]?.displayName || "Unknown" }))
-      .sort((a, b) => b.total - a.total);
-  });
 
   return {
     dir: {

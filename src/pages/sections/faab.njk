@@ -9,51 +9,38 @@ currentTab: faab
 eleventyComputed:
   title: "{{ league.name }} — FAAB History"
 ---
-{% set aggregate = leagueStats[league.slug].aggregates %}
 {% set historical = leagueStats[league.slug].historical %}
-{% set topBids = historical | topFaabBids(15) %}
-{% set totals = historical | faabTotalsByManager(aggregate.managers if aggregate else {}) %}
 
 {% if not historical or historical.length == 0 %}
 <p class="text-text-secondary text-sm">No completed seasons yet.</p>
 {% else %}
+{# lib/faab.js renders the rows here and again in src/scripts/faab.js once the
+   live current season is added. #}
+{% set view = historical | faabView %}
+<p id="live-season-note" class="rank-hint rank-live justify-center mb-4 hidden"><span class="rank-live-dot"></span><span>Includes the live current season, refreshed about hourly per visitor.</span></p>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
   <div class="card lg:col-span-2">
     <h2 class="text-xl font-bold mb-4 text-accent-500">Most Expensive Acquisitions</h2>
     <div class="overflow-x-auto">
       <table class="stat-table">
         <thead><tr><th class="px-4 py-3">Pos</th><th class="px-4 py-3">Player</th><th class="px-4 py-3">Manager</th><th class="px-4 py-3">Amount</th><th class="px-4 py-3">Season</th></tr></thead>
-        <tbody>
-          {% for bid in topBids %}
-          <tr>
-            <td class="px-4 py-2 pos-{{ bid.position or 'NA' }}">{{ bid.position }}</td>
-            <td class="px-4 py-2 font-semibold pos-{{ bid.position or 'NA' }}">{{ bid.player }}</td>
-            <td class="px-4 py-2">{{ bid.managerName }}</td>
-            <td class="px-4 py-2 font-semibold text-accent-500">${{ bid.amount }}</td>
-            <td class="px-4 py-2 text-text-secondary">{{ bid.season }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
+        <tbody data-faab-bids>{{ view | faabBids | safe }}</tbody>
       </table>
     </div>
   </div>
   <div class="space-y-6">
     <div class="card">
       <h2 class="text-xl font-bold mb-4 text-accent-500">Biggest Ballers {% icon "coins", "icon ml-1" %}</h2>
-      <div class="space-y-2 text-sm">
-        {% for t in totals | limit(5) %}
-        <div class="flex justify-between"><span>{{ t.displayName }}</span><span class="font-semibold">${{ t.total }}</span></div>
-        {% endfor %}
-      </div>
+      <div class="space-y-2 text-sm" data-faab-ballers>{{ view | faabTotals | safe }}</div>
     </div>
     <div class="card">
       <h2 class="text-xl font-bold mb-4 text-accent-500">Frugal Heroes {% icon "trending-down", "icon ml-1" %}</h2>
-      <div class="space-y-2 text-sm">
-        {% for t in totals | reverse | limit(5) %}
-        <div class="flex justify-between"><span>{{ t.displayName }}</span><span class="font-semibold">${{ t.total }}</span></div>
-        {% endfor %}
-      </div>
+      <div class="space-y-2 text-sm" data-faab-frugal>{{ view | faabTotals(true) | safe }}</div>
     </div>
   </div>
 </div>
+
+<script id="live-league-config" type="application/json">{{ league | dump | safe }}</script>
+<script id="faab-view" type="application/json">{{ view | dump | safe }}</script>
+<script type="module" src="/assets/js/faab.js"></script>
 {% endif %}

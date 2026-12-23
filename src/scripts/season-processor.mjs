@@ -761,6 +761,66 @@ function spliceTopN(existing, candidates, compareFn, n = 5) {
   return [...existing, ...candidates].sort(compareFn).slice(0, n);
 }
 
+/** Legacies: ring chasers (championship appearances) + loyalty club (kept players). Mutates `legacies`. */
+function foldLegacies(legacies, seasonData) {
+  const { season } = seasonData;
+  if (seasonData.championship) {
+    const { winnerId, winnerRoster, loserId, loserRoster } = seasonData.championship;
+    for (const p of winnerRoster) {
+      if (!legacies.playerAppearances[p.playerId]) {
+        legacies.playerAppearances[p.playerId] = {
+          playerId: p.playerId,
+          name: p.name,
+          position: p.position,
+          appearances: 0,
+          history: [],
+        };
+      }
+      legacies.playerAppearances[p.playerId].appearances++;
+      legacies.playerAppearances[p.playerId].history.push({ season, managerId: winnerId, isWinner: true });
+    }
+    for (const p of loserRoster) {
+      if (!legacies.playerAppearances[p.playerId]) {
+        legacies.playerAppearances[p.playerId] = {
+          playerId: p.playerId,
+          name: p.name,
+          position: p.position,
+          appearances: 0,
+          history: [],
+        };
+      }
+      legacies.playerAppearances[p.playerId].appearances++;
+      legacies.playerAppearances[p.playerId].history.push({ season, managerId: loserId, isWinner: false });
+    }
+  }
+  for (const kp of seasonData.keptPlayers) {
+    if (!legacies.keptPlayers[kp.playerId]) {
+      legacies.keptPlayers[kp.playerId] = {
+        playerId: kp.playerId,
+        name: kp.name,
+        position: kp.position,
+        count: 0,
+        history: [],
+      };
+    }
+    legacies.keptPlayers[kp.playerId].count++;
+    legacies.keptPlayers[kp.playerId].history.push({ season, managerId: kp.managerId });
+  }
+}
+
+/**
+ * Every player's uncapped championship-appearance and times-kept tally.
+ * `AggregateData.legacies` only keeps the top 10 of each, which isn't enough to
+ * add another season to; pass this to `mergeAggregates()` when that matters.
+ *
+ * @param {SeasonData[]} seasonDataArray - Oldest first.
+ */
+export function tallyLegacies(seasonDataArray) {
+  const legacies = { playerAppearances: {}, keptPlayers: {} };
+  for (const seasonData of seasonDataArray || []) foldLegacies(legacies, seasonData);
+  return legacies;
+}
+
 /**
  * Fold ONE `SeasonData` into a running accumulator. This is the single piece
  * of logic shared by `aggregateSeasons()` (folds every historical season in
@@ -960,49 +1020,7 @@ function foldSeasonIntoAccumulator(acc, seasonData) {
     (a, b) => b.score - a.score
   );
 
-  // Legacies: ring chasers (championship appearances) + loyalty club (kept players).
-  if (seasonData.championship) {
-    const { winnerId, winnerRoster, loserId, loserRoster } = seasonData.championship;
-    for (const p of winnerRoster) {
-      if (!acc.legacies.playerAppearances[p.playerId]) {
-        acc.legacies.playerAppearances[p.playerId] = {
-          playerId: p.playerId,
-          name: p.name,
-          position: p.position,
-          appearances: 0,
-          history: [],
-        };
-      }
-      acc.legacies.playerAppearances[p.playerId].appearances++;
-      acc.legacies.playerAppearances[p.playerId].history.push({ season, managerId: winnerId, isWinner: true });
-    }
-    for (const p of loserRoster) {
-      if (!acc.legacies.playerAppearances[p.playerId]) {
-        acc.legacies.playerAppearances[p.playerId] = {
-          playerId: p.playerId,
-          name: p.name,
-          position: p.position,
-          appearances: 0,
-          history: [],
-        };
-      }
-      acc.legacies.playerAppearances[p.playerId].appearances++;
-      acc.legacies.playerAppearances[p.playerId].history.push({ season, managerId: loserId, isWinner: false });
-    }
-  }
-  for (const kp of seasonData.keptPlayers) {
-    if (!acc.legacies.keptPlayers[kp.playerId]) {
-      acc.legacies.keptPlayers[kp.playerId] = {
-        playerId: kp.playerId,
-        name: kp.name,
-        position: kp.position,
-        count: 0,
-        history: [],
-      };
-    }
-    acc.legacies.keptPlayers[kp.playerId].count++;
-    acc.legacies.keptPlayers[kp.playerId].history.push({ season, managerId: kp.managerId });
-  }
+  foldLegacies(acc.legacies, seasonData);
 
   // Track the last historical season's roster snapshots, purely so merge.js can
   // compute keptPlayers for a freshly-fetched live current season without a

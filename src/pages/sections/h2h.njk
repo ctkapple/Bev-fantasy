@@ -81,11 +81,13 @@ eleventyComputed:
   <div class="h2h-picker-actions">
     <button type="button" class="h2h-clear-button hidden" data-clear-h2h>Clear matchup</button>
   </div>
+  <p id="h2h-live-note" class="rank-hint rank-live justify-center hidden"><span class="rank-live-dot"></span>Includes the live current season, refreshed about hourly per visitor.</p>
   <div id="h2h-result" class="text-center p-4 scroll-mt-4">
     <p class="text-text-secondary">Please select two managers to compare head-to-head</p>
   </div>
 </div>
 
 <script id="h2h-aggregate" type="application/json">{{ aggregate | dump | safe }}</script>
+<script id="h2h-league-config" type="application/json">{{ league | dump | safe }}</script>
 <script type="module" src="/assets/js/h2h.js"></script>
 {% endif %}

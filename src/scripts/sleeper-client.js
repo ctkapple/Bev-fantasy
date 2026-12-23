@@ -88,7 +88,7 @@ async function fetchLiveSeason(leagueConfig) {
     getNflPlayers(),
   ]);
 
-  return processSeason({
+  const seasonData = processSeason({
     leagueObj,
     users,
     rosters,
@@ -99,13 +99,15 @@ async function fetchLiveSeason(leagueConfig) {
     nflPlayers,
     managerInfoMap: leagueConfig.managerInfoMap || {},
     primaryUserIdMap,
-    // Not wired up: `lastSeasonRosterSnapshots` (from aggregates.json) uses
-    // canonicalized ownerId, not the raw owner_id previousSeasonRosters needs -
-    // the two shapes don't line up cleanly enough for a same-session adapter.
-    // Practical effect: the live season's newly-kept players won't appear in
-    // "Loyalty Club" until the next full rebuild re-derives it from scratch.
+    // mergeAggregates() works out keptPlayers instead: it holds last season's
+    // roster snapshots, which this fetch would otherwise have to go and get.
     previousSeasonRosters: null,
   });
+
+  // Season-long records (best record, fewest points...) mean nothing until every
+  // regular-season week is in; mergeAggregates() holds them back until then.
+  const lastRegularWeek = (leagueObj.settings?.playoff_week_start ?? 15) - 1;
+  return { ...seasonData, regularSeasonComplete: Boolean(matchupsByWeek[lastRegularWeek]) };
 }
 
 const PLAYERS_CACHE_KEY = `bf:nflplayers:${CACHE_VERSION}`;

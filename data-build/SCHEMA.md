@@ -53,13 +53,13 @@ This is just an index: which UI tab reads which top-level field.
 | Tab | Template | Reads |
 |---|---|---|
 | Rankings (Dashboard) | `dashboard.njk` | `AggregateData.standings`, `.trophyCase` |
-| Records | `records.njk` | `AggregateData.records.*` (10 lists, each pre-sorted/capped at 5) |
+| Records | `records.njk` | `AggregateData.records.*` (10 lists, each pre-sorted/capped at 5), with the live season merged in client-side; the four season-long lists wait for its regular season to end |
 | My Team | `myteam.njk` | `AggregateData.managers[userId]` (career stats, `yearlyStandings`, `teamNameHistory`, `rival`, `franchiseLegends`, `archNemeses`, `cornerstones`, `highlights`) |
-| H2H | `h2h.njk` | `AggregateData.matchupsByManagerPair[pairKey]` |
+| H2H | `h2h.njk` | `AggregateData.matchupsByManagerPair[pairKey]` (regular season only), with the live season merged in client-side |
 | Championships | `championships.njk` | `SeasonData[].championship` across `historical.json` |
-| Legends (Legacies) | `legends.njk` | `AggregateData.legacies.ringChasers` / `.loyaltyClub` |
+| Legends (Legacies) | `legends.njk` | `AggregateData.legacies.ringChasers` / `.loyaltyClub`, plus uncapped tallies from `tallyLegacies()` so the live season can be merged in client-side |
 | Trades | `trades.njk` | Build-time `trade-log.json` and current Sleeper transactions and draft results |
-| FAAB | `faab.njk` | `SeasonData[].faabBids` across `historical.json` |
+| FAAB | `faab.njk` | `SeasonData[].faabBids` across `historical.json`, with the live season added client-side (`lib/faab.js`) |
 | Toilet Bowl (jrwll only) | `toilet-bowl.njk` | `SeasonData[].toiletBowl` + league config `toiletBowlLedger`/`punishmentGalleries` (hand-curated, not from Sleeper) |
 | Draft Odds (sb3 only) | `draft-odds.njk` | `SeasonData[].rosterSnapshots` (most recent season) |
 | Earnings | `earnings.njk` | League config `earnings` object (100% hand-curated $ figures, not derivable from Sleeper — see porting note #6 in season-processor.mjs) joined to `lib/people.js` by `lib/earnings-model.js`; seasons-played (and therefore cost basis) still comes from `AggregateData.managers[].yearlyStandings` |
@@ -114,6 +114,6 @@ financial seasons can still appear in Results. Record the 2026 winner’s
 payout in that entrant’s `byYear` once the pool settles.
 
 ## Known gaps / TODOs left for the commissioner to fill in
-- `mergeAggregates()` has one documented precision limitation for the Legends
-  tab when merging a live season (see the comment block atop `merge.js`) —
-  self-corrects on the next full rebuild.
+- `mergeAggregates()` only tallies `legacies` exactly when the caller passes
+  `tallyLegacies()` output, as the Legends tab does (see the comment block atop
+  `merge.js`).

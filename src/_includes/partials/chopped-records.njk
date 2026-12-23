@@ -1,4 +1,3 @@
-{% from "partials/macros.njk" import recordRow %}
 {% set records = aggregate.choppedRecords %}
 {% set boards = [
   { label: "Highest Scoring Weeks", iconName: "flame", rows: records.highest },
@@ -25,7 +24,7 @@
       </div>
       {% else %}
       {% set value = (row.value | commas) if board.whole else (row.value | decimal2) %}
-      {{ recordRow(row.manager, (board.prefix or "") + value, row.context, aggregate.reigningChampionId) }}
+      {{ row.manager | recordRow((board.prefix or "") + value, row.context, aggregate.reigningChampionId) | safe }}
       {% endif %}
     {% else %}
     <p class="text-sm text-text-muted text-center py-4">Not enough data yet.</p>

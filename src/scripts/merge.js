@@ -17,20 +17,39 @@
  * `legacies.loyaltyClub` are already filtered+capped to the top 10, so
  * reconstructing the accumulator from AggregateData (see
  * reconstructAccumulator below) only "remembers" players already in that
- * top 10. A player whose 2nd-ever championship appearance happens to be
- * THIS live season, whose 1st appearance fell outside the frozen top 10,
- * will read as a 1st (not 2nd) appearance until the next real build runs
- * aggregateSeasons() over full history. Every other field merges exactly.
+ * top 10. A caller that shows `legacies` must pass the uncapped tallies from
+ * tallyLegacies() as `options.legacies` (see legends.js); without them, a
+ * player from outside the frozen top 10 restarts from zero. Every other field
+ * merges exactly.
  */
 import { _internal } from "./season-processor.mjs";
 
-function reconstructAccumulator(aggregateData) {
+const SEASON_LONG_RECORDS = ["topSeasonScores", "lowestSeasonScores", "topSeasonRecords", "bottomSeasonRecords"];
+
+/**
+ * Same rule processSeason() applies to completed seasons: on the same manager's
+ * roster in both years. Waits for the first played week, because Sleeper can
+ * carry whole rosters into a renewed league before keepers are chosen.
+ */
+function findKeptPlayers(lastSnapshots, season) {
+  if (season.matchups.length === 0) return [];
+  const lastByOwner = new Map(lastSnapshots.map((r) => [r.ownerId, new Set(r.players)]));
+  return season.rosterSnapshots.flatMap(({ ownerId, players }) => {
+    const last = ownerId && lastByOwner.get(ownerId);
+    if (!last) return [];
+    return players
+      .filter((playerId) => last.has(playerId))
+      .map((playerId) => ({ playerId, ...season.playerInfoLookup[playerId], managerId: ownerId }));
+  });
+}
+
+function reconstructAccumulator(aggregateData, legacies) {
   const acc = {
     seasons: [...aggregateData.seasons],
     managers: {},
     matchupsByManagerPair: { ...(aggregateData.matchupsByManagerPair || {}) },
-    records: aggregateData.records, // same shape as acc.records - direct passthrough
-    legacies: { playerAppearances: {}, keptPlayers: {} },
+    records: { ...aggregateData.records }, // same shape as acc.records
+    legacies: legacies ? structuredClone(legacies) : { playerAppearances: {}, keptPlayers: {} },
     lastSeasonRosterSnapshots: aggregateData.lastSeasonRosterSnapshots || [],
     reigningChampionId: aggregateData.reigningChampionId,
     playerInfo: { ...(aggregateData.playerInfo || {}) },
@@ -61,6 +80,8 @@ function reconstructAccumulator(aggregateData) {
     };
   }
 
+  if (legacies) return acc;
+
   // Best-effort - see file header limitation note.
   for (const rc of aggregateData.legacies.ringChasers) {
     acc.legacies.playerAppearances[rc.playerId] = { ...rc, history: [...rc.history] };
@@ -75,9 +96,10 @@ function reconstructAccumulator(aggregateData) {
 /**
  * @param {import('./season-processor.mjs').AggregateData} staticAggregates - Frozen, build-time aggregate (fetched from /leagues/<slug>/data/aggregates.json).
  * @param {import('./season-processor.mjs').SeasonData|null} liveCurrentSeasonData - Result of processSeason() for the live current season, or null if the live fetch failed/hasn't happened yet.
+ * @param {{legacies?: object}} [options] - `legacies`: uncapped tallies from tallyLegacies().
  * @returns {import('./season-processor.mjs').AggregateData}
  */
-export function mergeAggregates(staticAggregates, liveCurrentSeasonData) {
+export function mergeAggregates(staticAggregates, liveCurrentSeasonData, { legacies } = {}) {
   if (!liveCurrentSeasonData) return staticAggregates;
 
   // Idempotent: once a real rebuild has frozen this season into history,
@@ -86,7 +108,13 @@ export function mergeAggregates(staticAggregates, liveCurrentSeasonData) {
     return staticAggregates;
   }
 
-  const acc = reconstructAccumulator(staticAggregates);
-  _internal.foldSeasonIntoAccumulator(acc, liveCurrentSeasonData);
+  const acc = reconstructAccumulator(staticAggregates, legacies);
+  _internal.foldSeasonIntoAccumulator(acc, {
+    ...liveCurrentSeasonData,
+    keptPlayers: findKeptPlayers(acc.lastSeasonRosterSnapshots, liveCurrentSeasonData),
+  });
+  if (liveCurrentSeasonData.regularSeasonComplete === false) {
+    for (const key of SEASON_LONG_RECORDS) acc.records[key] = staticAggregates.records[key];
+  }
   return _internal.deriveAggregateData(acc, String(liveCurrentSeasonData.season));
 }

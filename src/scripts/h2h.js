@@ -1,10 +1,15 @@
 // Head-to-Head comparison. Ported from the original updateH2H() in jrwll.html:
 // two manager cards (avatar, total/avg points, longest win streak, biggest
 // blowout, "Certified <opponent> Hater") flanking a center column with the
-// all-time record and the closest game between them.
+// all-time regular-season record and the closest game between them.
+//
+// The embedded aggregate only holds seasons frozen at the last build, so the
+// live current season is folded on top here, same as dashboard.js / myteam.js.
 
 import { ICON_CROWN } from "./icons.js";
 import { NAME_COLORS } from "../../lib/people.js";
+import { getCurrentSeasonData } from "./sleeper-client.js";
+import { mergeAggregates } from "./merge.js";
 
 // Anyone the person registry has never heard of draws in neutral slate rather
 // than borrowing someone else's identity color — matches lib/rankings-model.js.
@@ -161,7 +166,7 @@ function render(aggregate, id1, id2) {
       ${managerCard(m1, stats1, m2.displayName, topPlayer(playerPointsFor1, aggregate.playerInfo), wins1 > 0, m1.userId === aggregate.reigningChampionId)}
       <div class="flex flex-col items-center py-4 lg:col-span-1">
         <p class="text-5xl lg:text-6xl font-black tracking-tighter">${wins1}-${wins2}${ties > 0 ? `-${ties}` : ""}</p>
-        <p class="text-lg text-text-secondary font-medium -mt-2">All-Time Record</p>
+        <p class="text-lg text-text-secondary font-medium -mt-2">Regular Season Record</p>
         <hr class="w-2/3 border-t border-border my-4">
         <div class="text-sm text-text-secondary space-y-1 w-full">
           <p class="font-bold text-text-primary">🤝 Closest Game:</p>
@@ -175,7 +180,8 @@ function render(aggregate, id1, id2) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const aggregate = readJson("h2h-aggregate");
+  let aggregate = readJson("h2h-aggregate");
+  const league = readJson("h2h-league-config");
   const faceButtons = [...document.querySelectorAll("[data-h2h-manager-id]")];
   const clearButton = document.querySelector("[data-clear-h2h]");
   if (!aggregate || !faceButtons.length || !clearButton) return;
@@ -259,4 +265,17 @@ document.addEventListener("DOMContentLoaded", () => {
     selected[2] = "";
     updatePicker();
   });
+
+  if (!league) return;
+
+  (async () => {
+    const merged = mergeAggregates(aggregate, await getCurrentSeasonData(league));
+    if (merged === aggregate) return; // Nothing live to add.
+
+    aggregate = merged;
+    // Redraw only the result: the visitor may already have a matchup open, and
+    // updatePicker() would scroll the page on phones.
+    render(aggregate, selected[1], selected[2]);
+    document.getElementById("h2h-live-note")?.classList.remove("hidden");
+  })();
 });
